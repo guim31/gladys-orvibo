@@ -1,0 +1,10 @@
+{
+  "_comment": "Orvibo S20 frames, built byte for byte from the constants and offsets of python-orvibo 1.1.x (orvibo/s20.py, MIT) used by the Home Assistant orvibo integration. MAC invented (Orvibo OUI ac:cf:23).",
+  "mac": "accf23123456",
+  "discover_request": "686400067161",
+  "discover_answer_on": "6864002a716100accf2312345620202020202056341223cfac202020202020534f433030328064a1ec01",
+  "subscribe_request": "6864001e636caccf2312345620202020202056341223cfac202020202020",
+  "subscribe_answer_off": "68640018636caccf23123456202020202020000000000000",
+  "control_request_on": "686400176463accf231234562020202020200000000001",
+  "control_answer_on": "686400177366accf231234562020202020200000000001"
+}
