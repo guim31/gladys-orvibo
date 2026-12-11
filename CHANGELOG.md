@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-11
+
 ### Added
 
 - Orvibo S20 Wi-Fi plugs in Gladys, over their local UDP protocol: no Orvibo
@@ -24,3 +26,6 @@ the notes of the version's GitHub Release.
 - Dashboard widget "Orvibo plugs": every plug and its state, with an "All off"
   button.
 - Texts and documentation in English, French, German and Spanish.
+
+[Unreleased]: https://github.com/guim31/gladys-orvibo/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/guim31/gladys-orvibo/releases/tag/v1.0.0
