@@ -1,67 +1,107 @@
-# Template de démonstration
+# Orvibo
 
-Ceci est la documentation utilisateur de l'intégration. Gladys ré-héberge ce
-fichier et affiche un lien **Documentation** permanent vers lui dans l'écran
-de configuration (dans la langue de l'utilisateur, avec l'anglais en repli) —
-c'est au moment de configurer que l'utilisateur en a le plus besoin. Gardez
-les courtes indications d'accueil dans les blocs `section` du `config_schema`
-du manifest ; mettez ici le pas-à-pas détaillé (captures d'écran, dépannage…).
+Pilotez les prises Wi-Fi **Orvibo S20** (application WiWo) depuis Gladys, par leur protocole UDP
+local : ni compte Orvibo, ni cloud. Chaque prise devient un interrupteur dans Gladys, et un appui
+sur son propre bouton s'y voit aussitôt.
 
-## Ce que vous obtenez
+> **Développée sans le matériel : vos retours sont les bienvenus.** Cette intégration parle le
+> protocole de la bibliothèque python-orvibo utilisée par Home Assistant, trame par trame, et a été
+> testée contre une prise simulée qui répond les mêmes octets. Dites-nous comment elle fonctionne
+> chez vous : https://github.com/guim31/gladys-orvibo/issues
 
-Six appareils de démonstration apparaissent après l'installation : une
-station météo (vraies données Open-Meteo), un interrupteur, une lampe
-variable, une prise connectée avec mesure de puissance, un détecteur de
-mouvement et une caméra.
+## Ce qu'il vous faut
 
-## Configuration
+- Gladys 5.2 ou plus récent.
+- Des prises Orvibo S20 installées sur votre Wi-Fi (2,4 GHz) avec l'application WiWo, sur le même
+  réseau local que Gladys.
+- Le port UDP 10000 non filtré entre Gladys et les prises.
 
-1. Ouvrez l'onglet **Configuration** de l'intégration.
-2. Renseignez la **latitude** et la **longitude** que la station météo de
-   démonstration doit observer (Paris par défaut), et choisissez votre unité
-   de température. L'**intervalle de rafraîchissement** règle la fréquence
-   de lecture de la station météo et de la puissance de la prise : toutes
-   les 5 minutes par défaut, toutes les minutes au plus.
-3. Enregistrez : les appareils apparaissent dans l'onglet **Découverte**,
-   prêts à être ajoutés.
+## Installation
 
-Le réglage **Préférer la connexion locale** pilote la prise de
-démonstration : elle affiche en badge le canal réellement utilisé (local ou
-cloud), avec un point orange quand elle fonctionne en mode dégradé (local
-refusé, bascule cloud).
+1. Dans Gladys, ouvrez **Intégrations**, puis installez **Orvibo** depuis le store (ou **Installer
+   depuis GitHub** avec `https://github.com/guim31/gladys-orvibo`).
+2. Ouvrez l'onglet **Découverte** : Gladys diffuse la requête de découverte Orvibo sur le réseau et
+   liste les prises qui répondent. Ajoutez celles que vous voulez.
+3. Une prise n'est pas trouvée (autre sous-réseau, diffusion filtrée) ? Saisissez son adresse IP
+   dans **Adresses IP des prises Orvibo**, puis lancez **Rechercher les prises Orvibo**. Donnez-lui
+   une adresse fixe dans votre box.
 
-## Actions
+Réglages :
 
-- **Tester le fournisseur météo** — effectue une requête en direct vers
-  Open-Meteo et affiche la température et l'humidité actuelles sous le
-  bouton.
-- **Identifier un appareil** — choisissez un de vos appareils dans la liste
-  et il se signale (la lampe de démonstration « clignote » dans les logs).
+- **Découverte automatique** : activée par défaut. Désactivez-la pour n'utiliser que les adresses
+  saisies.
+- **Adresses IP des prises Orvibo** : facultatif, séparées par des virgules. Une prise qui ne
+  répond à aucune recherche peut être donnée avec son adresse MAC : `192.168.1.41=AC:CF:23:12:34:56`
+  (imprimée sur la prise ou affichée dans l'application WiWo).
+- **Intervalle de rafraîchissement** : rythme de lecture de chaque prise ajoutée (5 s, 10 s, 30 s
+  ou 1 min).
+- **Langue des noms de fonctionnalités** : utilisée à l'ajout d'une prise.
+
+## Les appareils dans Gladys
+
+Chaque prise ajoutée a une fonctionnalité, **Marche/arrêt** (un interrupteur). Son nom est « Prise
+Orvibo » suivi de la fin de son adresse MAC ; renommez-la dans Gladys si vous le souhaitez.
+
+L'intégration s'abonne à chaque prise en la lisant : la prise signale alors d'elle-même un appui
+sur son bouton, et Gladys l'affiche dans la seconde. Un changement que la prise ne signale pas est
+vu à la lecture suivante. Le badge de chaque prise indique si elle répond (local) ou non
+(injoignable).
+
+La S20 ne mesure rien d'autre : ni puissance, ni énergie, ni température.
+
+## Widget du tableau de bord
+
+**Prises Orvibo** : toutes les prises d'un coup d'œil, avec leur état (allumée, éteinte, ne répond
+pas), et un bouton **Tout éteindre** (avec confirmation) pour quand vous partez ou allez dormir.
+
+Réglages du widget : **Prises affichées** (vide pour toutes, 10 au plus) et **Afficher le bouton
+Tout éteindre**.
 
 ## Scènes
 
-L'intégration ajoute ses propres cartes à l'éditeur de scènes (Gladys 5.1
-ou plus récent), dans la catégorie **Intégrations** :
+### Déclencheurs
 
-- **Mouvement détecté** (déclencheur) — lance la scène quand un détecteur
-  de démonstration voit bouger quelque chose. Choisissez éventuellement le
-  détecteur et ce qui a bougé (personne, animal) ; laissés vides, toute
-  détection correspond. Les actions suivantes peuvent lire ce qui a bougé
-  avec `{{triggerEvent.data.target}}`.
-- **Identifier un appareil** (action) — fait se signaler l'appareil choisi.
-  Elle indique si l'appareil a pu se signaler, pour que les actions
-  suivantes puissent en dépendre.
+- **Une prise Orvibo ne répond plus** : plus de réponse de la prise depuis 90 secondes, ou trois
+  intervalles de rafraîchissement si c'est plus long (débranchée, coupure de courant, Wi-Fi perdu).
+  Filtre facultatif sur la prise ; la variable `name` contient son nom.
+- **Une prise Orvibo répond de nouveau** : la prise est revenue après une absence.
 
-## Tableau de bord
+Rien ne se déclenche pour une prise déjà injoignable au démarrage de l'intégration.
 
-Ajoutez le widget **État de la démo** à un tableau de bord : il affiche en
-direct la température de la station météo et la puissance de la prise du
-bureau, la connexion utilisée par la prise (en orange si dégradée) et la
-position observée. Son bouton **Identifier la lampe** fait se signaler la
-lampe de démonstration.
+### Actions
+
+- **Inverser une prise Orvibo** : éteinte si elle est allumée, allumée si elle est éteinte,
+  d'après l'état lu sur la prise à ce moment-là. Sortie : `on`.
+
+Allumer ou éteindre une prise passe par l'action de scène habituelle de Gladys sur sa
+fonctionnalité.
+
+### Idées de scènes
+
+- Un bouton Zigbee : **Inverser une prise Orvibo** de la lampe du salon.
+- **Une prise Orvibo ne répond plus** sur la prise du congélateur : envoyer un message.
 
 ## Dépannage
 
-L'intégration journalise tout ce qu'elle fait : consultez les logs de
-l'intégration depuis l'interface Gladys (ou `docker logs` sur l'hôte) avec
-`LOG_LEVEL=debug` pour le détail complet.
+- **Introuvable dans Découverte** : vérifiez que la prise est sur le même réseau que Gladys, puis
+  saisissez son adresse IP dans les réglages ; si elle ne répond toujours pas à une recherche,
+  ajoutez `=MAC` après l'adresse.
+- **« La prise ne répond pas »** : la prise est débranchée, hors de portée du Wi-Fi ou a changé
+  d'adresse IP ; tant qu'une prise ne répond pas, l'intégration la recherche toutes les 10 minutes.
+  Une adresse fixe dans la box l'évite.
+- Journaux : réglez `LOG_LEVEL=debug` sur l'intégration pour voir chaque échange.
+
+## Limites
+
+- Réseau local seulement : le cloud Orvibo n'est jamais utilisé, et les prises doivent d'abord être
+  installées avec l'application WiWo.
+- Seulement les prises S20 (et les autres prises Orvibo WiWo qui parlent le même protocole). La
+  télécommande infrarouge AllOne et les appareils Orvibo plus récents (HomeMate, passerelles ZigBee)
+  ne sont pas pris en charge.
+- Les minuteries et comptes à rebours restent dans l'application WiWo.
+- Le protocole local n'est pas chiffré : toute personne sur votre réseau peut piloter les prises,
+  comme avec l'application WiWo.
+- Développée sans le matériel (voir plus haut).
+
+Orvibo et WiWo sont des marques d'Orvibo. Cette intégration n'est ni affiliée à Orvibo ni approuvée
+par Orvibo. Protocole : python-orvibo de happyleavesaoc (MIT), utilisé par Home Assistant.

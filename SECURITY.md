@@ -30,6 +30,15 @@ Gladys before reporting a problem.
 
 In scope: the code of this repository and the Docker image it publishes.
 
+The integration stores nothing under `/data` and handles no secret: the local
+protocol of the Orvibo S20 plugs has no account, no key and no encryption. It
+talks to the plugs in plain UDP on the local network (port 10000), and to
+Gladys; it never reaches the internet. The plug addresses come from the
+discovery answers relayed by Gladys, from the configuration and from the
+devices added in Gladys. Datagrams that are not well-formed Orvibo answers are
+dropped.
+
 Out of scope: Gladys Assistant itself (see its
 [security policy](https://github.com/GladysAssistant/Gladys/security/policy)),
-and the third-party services and devices the integration talks to.
+the Orvibo plugs, their firmware and the Orvibo cloud. Anyone on the local
+network can switch the plugs: that is the protocol, not this integration.

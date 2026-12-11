@@ -1,61 +1,100 @@
-# Demo Devices Template
+# Orvibo
 
-This is the user documentation of the integration. Gladys re-hosts this file
-and shows a permanent **Documentation** link to it in the Configuration screen
-(in the user's language, with English as the fallback) — it is when
-configuring that the user needs it most. Keep the short onboarding hints in
-the `section` blocks of the manifest `config_schema`; put the long
-step-by-step (screenshots, troubleshooting…) here.
+Switch the **Orvibo S20** Wi-Fi plugs (WiWo app) from Gladys, over their local UDP protocol: no
+Orvibo account, no cloud. Each plug becomes a switch in Gladys, and a press on its own button
+shows up at once.
 
-## What you get
+> **Developed without the hardware: feedback welcome.** This integration speaks the protocol of
+> the python-orvibo library used by Home Assistant, frame by frame, and was tested against a
+> simulated plug that answers the same bytes. Tell us how it works with yours:
+> https://github.com/guim31/gladys-orvibo/issues
 
-Six demo devices show up after installation: a weather station (real data
-from Open-Meteo), a switch, a dimmable light, a smart plug with power
-metering, a motion sensor and a camera.
+## What you need
 
-## Configuration
+- Gladys 5.2 or later.
+- Orvibo S20 plugs set up on your Wi-Fi (2.4 GHz) with the WiWo app, on the same local network as
+  Gladys.
+- UDP port 10000 not filtered between Gladys and the plugs.
 
-1. Open the **Configuration** tab of the integration.
-2. Set the **latitude** and **longitude** the demo weather station should
-   observe (they default to Paris), and pick your temperature unit.
-   The **refresh interval** sets how often the weather station and the
-   plug's power are read: every 5 minutes by default, every minute at most.
-3. Save: the devices appear in the **Discovery** tab, ready to be added.
+## Set up
 
-The **Prefer the local connection** toggle drives the demo plug: it reports
-the channel it actually uses as a badge (local or cloud), with an orange dot
-when it runs degraded (local refused, cloud fallback).
+1. In Gladys, open **Integrations**, then install **Orvibo** from the store (or **Install from
+   GitHub** with `https://github.com/guim31/gladys-orvibo`).
+2. Open the **Discovery** tab: Gladys broadcasts the Orvibo discovery request on the network and
+   lists the plugs that answer. Add the ones you want.
+3. A plug is not found (another subnet, broadcast filtered)? Type its IP address in **IP
+   addresses of Orvibo plugs**, then run **Search for Orvibo plugs**. Give it a fixed address in
+   your router.
 
-## Actions
+Settings:
 
-- **Test the weather provider** — performs a live request to Open-Meteo and
-  shows the current temperature and humidity under the button.
-- **Identify a device** — pick one of your devices in the list and it will
-  signal itself (the demo light "blinks" in the logs).
+- **Automatic discovery**: on by default. Turn it off to use only the typed addresses.
+- **IP addresses of Orvibo plugs**: optional, separated by commas. A plug that answers no search
+  can be given with its MAC address: `192.168.1.41=AC:CF:23:12:34:56` (printed on the plug or shown
+  in the WiWo app).
+- **Refresh interval**: how often each added plug is read (5 s, 10 s, 30 s or 1 min).
+- **Language of the feature names**: used when you add a plug.
+
+## The Gladys devices
+
+Each added plug has one feature, **On/off** (a switch). Its name is "Orvibo plug" followed by the
+end of its MAC address; rename it in Gladys if you like.
+
+The integration subscribes to each plug when it reads it: the plug then reports a press on its
+button by itself, and Gladys shows it within a second. A change the plug does not report is seen at
+the next reading. The badge of each plug says whether it answers (local) or not (unreachable).
+
+The S20 measures nothing else: no power, no energy, no temperature.
+
+## Dashboard widget
+
+**Orvibo plugs**: every plug at a glance, with its state (on, off, not answering), and an **All
+off** button (with a confirmation) for when you leave home or go to bed.
+
+Widget settings: **Plugs shown** (leave empty for all, 10 at most) and **Show the All off button**.
 
 ## Scenes
 
-The integration adds its own cards to the scene editor (Gladys 5.1 or
-later), under the **Integrations** category:
+### Triggers
 
-- **Motion detected** (trigger) — starts the scene when a demo motion sensor
-  sees something move. Optionally pick the sensor and what moved (person,
-  animal); left empty, any detection matches. The following actions can
-  read what moved with `{{triggerEvent.data.target}}`.
-- **Identify a device** (action) — makes the chosen device signal itself.
-  It returns whether the device could signal itself, so the following
-  actions can depend on it.
+- **An Orvibo plug stops answering**: no answer from the plug for 90 seconds, or three refresh
+  intervals when that is longer (unplugged, power cut, Wi-Fi lost). Optional plug filter; the
+  `name` variable holds its name.
+- **An Orvibo plug answers again**: the plug is back after it stopped answering.
 
-## Dashboard
+Nothing fires for a plug that was already unreachable when the integration started.
 
-Add the **Demo status** widget to a dashboard: it shows the live
-temperature of the weather station and the power of the office plug, the
-connection the plug currently uses (orange when degraded) and the observed
-location. Its **Identify the light** button makes the demo light signal
-itself.
+### Actions
+
+- **Toggle an Orvibo plug**: off if it is on, on if it is off, from the state read on the plug
+  itself at that moment. Output: `on`.
+
+Turning a plug on or off uses the usual Gladys scene action on its feature.
+
+### Scene ideas
+
+- A Zigbee button: **Toggle an Orvibo plug** of the living room lamp.
+- **An Orvibo plug stops answering** on the freezer plug: send a message.
 
 ## Troubleshooting
 
-The integration logs everything it does: check the integration logs from the
-Gladys UI (or `docker logs` on the host) with `LOG_LEVEL=debug` for the full
-detail.
+- **Not found in Discovery**: check that the plug is on the same network as Gladys, then type its
+  IP address in the settings; if it still does not answer a search, add `=MAC` after the address.
+- **"The plug does not answer"**: the plug is unplugged, out of Wi-Fi range or has a new IP
+  address; while a plug does not answer, the integration looks for it again every 10 minutes. A
+  fixed address in the router avoids it.
+- Logs: set `LOG_LEVEL=debug` on the integration to see every exchange.
+
+## Limits
+
+- Local network only: the Orvibo cloud is never used, and the plugs must first be set up with the
+  WiWo app.
+- Only the S20 plugs (and other Orvibo WiWo sockets speaking the same protocol). The AllOne IR
+  blaster and the newer Orvibo devices (HomeMate, ZigBee hubs) are not supported.
+- The timers and countdowns stay in the WiWo app.
+- The local protocol is not encrypted: anyone on your network can switch the plugs, as with the
+  WiWo app.
+- Developed without the hardware (see above).
+
+Orvibo and WiWo are trademarks of Orvibo. This integration is not affiliated with or endorsed by
+Orvibo. Protocol: python-orvibo by happyleavesaoc (MIT), used by Home Assistant.

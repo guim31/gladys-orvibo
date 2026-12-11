@@ -1,147 +1,330 @@
 {
   "manifest_version": 1,
   "type": "device",
-  "name": "Demo Devices Template",
+  "name": "Orvibo",
   "description": {
-    "en": "Starter template showing sensors, a switch, a dimmable light and a smart plug.",
-    "fr": "Template de démarrage : capteurs, interrupteur, lampe variable et prise connectée."
+    "en": "Orvibo S20 Wi-Fi plugs (WiWo), switched on the local network, without the cloud.",
+    "fr": "Prises Wi-Fi Orvibo S20 (WiWo), pilotées en réseau local, sans le cloud.",
+    "de": "Orvibo S20 WLAN-Steckdosen (WiWo), im lokalen Netz geschaltet, ohne Cloud.",
+    "es": "Enchufes Wi-Fi Orvibo S20 (WiWo), controlados en la red local, sin la nube."
   },
   "version": "1.0.0",
-  "docker_image": "ghcr.io/gladysassistant/integration-template-js:1.0.0",
-  "gladys_version": ">=5.1.0",
-  "cover_image": "https://raw.githubusercontent.com/GladysAssistant/integration-template-js/master/cover.png",
-  "categories": ["lighting", "security", "environment"],
-  "transports": ["local", "cloud"],
+  "docker_image": "ghcr.io/guim31/gladys-orvibo:1.0.0",
+  "gladys_version": ">=5.2.0",
+  "cover_image": "https://raw.githubusercontent.com/guim31/gladys-orvibo/main/cover.png",
+  "categories": ["appliances"],
+  "transports": ["local"],
+  "network_discovery": [
+    {
+      "type": "udp-active-broadcast",
+      "ports": [10000]
+    }
+  ],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Finding your Orvibo plugs",
+        "fr": "Trouver vos prises Orvibo",
+        "de": "Deine Orvibo-Steckdosen finden",
+        "es": "Encontrar sus enchufes Orvibo"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Set up each plug on your Wi-Fi with the WiWo app first. Plugs on the same network as Gladys are found automatically: open the Discovery tab and add them. Enter an IP address only for a plug that is not found.",
+        "fr": "Installez d'abord chaque prise sur votre Wi-Fi avec l'application WiWo. Les prises du réseau de Gladys sont trouvées seules : ouvrez l'onglet Découverte et ajoutez-les. Saisissez une adresse IP seulement pour une prise introuvable.",
+        "de": "Verbinde jede Steckdose zuerst mit der WiWo-App mit deinem WLAN. Steckdosen im Netz von Gladys werden automatisch gefunden: Öffne den Tab „Entdecken“ und füge sie hinzu. Gib eine IP-Adresse nur für eine Steckdose ein, die nicht gefunden wird.",
+        "es": "Conecte primero cada enchufe a su Wi-Fi con la aplicación WiWo. Los enchufes de la red de Gladys se encuentran solos: abra la pestaña Descubrir y añádalos. Introduzca una dirección IP solo para un enchufe que no se encuentre."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://github.com/guim31/gladys-orvibo/blob/main/docs/en.md",
+          "label": {
+            "en": "Setup guide",
+            "fr": "Guide d'installation",
+            "de": "Installationsanleitung",
+            "es": "Guía de instalación"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "auto_discovery",
+      "type": "boolean",
+      "label": {
+        "en": "Automatic discovery",
+        "fr": "Découverte automatique",
+        "de": "Automatische Erkennung",
+        "es": "Descubrimiento automático"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
-    },
-    {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
       "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+        "en": "Gladys asks the whole network which Orvibo plugs are there (UDP broadcast on port 10000).",
+        "fr": "Gladys demande à tout le réseau quelles prises Orvibo s'y trouvent (diffusion UDP sur le port 10000).",
+        "de": "Gladys fragt das ganze Netz, welche Orvibo-Steckdosen es gibt (UDP-Broadcast auf Port 10000).",
+        "es": "Gladys pregunta a toda la red qué enchufes Orvibo hay (difusión UDP en el puerto 10000)."
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
       "required": false,
-      "default": "celsius",
+      "default": true
+    },
+    {
+      "key": "hosts",
+      "type": "string",
+      "label": {
+        "en": "IP addresses of Orvibo plugs",
+        "fr": "Adresses IP des prises Orvibo",
+        "de": "IP-Adressen der Orvibo-Steckdosen",
+        "es": "Direcciones IP de los enchufes Orvibo"
+      },
+      "description": {
+        "en": "Optional, separated by commas. Only needed for the plugs automatic discovery does not find. Add =MAC after an address if the plug does not answer a search.",
+        "fr": "Facultatif, séparées par des virgules. Seulement pour les prises que la découverte automatique ne trouve pas. Ajoutez =MAC après une adresse si la prise ne répond pas à une recherche.",
+        "de": "Optional, durch Kommas getrennt. Nur für Steckdosen nötig, die die automatische Erkennung nicht findet. Hänge =MAC an eine Adresse an, wenn die Steckdose auf keine Suche antwortet.",
+        "es": "Opcional, separadas por comas. Solo para los enchufes que el descubrimiento automático no encuentra. Añada =MAC tras una dirección si el enchufe no responde a una búsqueda."
+      },
+      "placeholder": {
+        "en": "e.g. 192.168.1.40, 192.168.1.41=AC:CF:23:12:34:56",
+        "fr": "ex. 192.168.1.40, 192.168.1.41=AC:CF:23:12:34:56",
+        "de": "z. B. 192.168.1.40, 192.168.1.41=AC:CF:23:12:34:56",
+        "es": "p. ej. 192.168.1.40, 192.168.1.41=AC:CF:23:12:34:56"
+      },
+      "required": false,
+      "default": ""
+    },
+    {
+      "key": "refresh_interval",
+      "type": "select",
+      "label": {
+        "en": "Refresh interval",
+        "fr": "Intervalle de rafraîchissement",
+        "de": "Aktualisierungsintervall",
+        "es": "Intervalo de actualización"
+      },
+      "description": {
+        "en": "How often each plug is read. A press on the plug's own button is seen at once in between, as long as the plug keeps answering.",
+        "fr": "Rythme de lecture de chaque prise. Un appui sur le bouton de la prise est vu aussitôt entre deux lectures, tant que la prise répond.",
+        "de": "Wie oft jede Steckdose gelesen wird. Ein Druck auf die Taste der Steckdose wird dazwischen sofort erkannt, solange sie antwortet.",
+        "es": "Frecuencia de lectura de cada enchufe. Una pulsación en el botón del enchufe se ve al instante entre dos lecturas, mientras el enchufe responda."
+      },
+      "required": false,
+      "default": "10",
       "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
+        {
+          "value": "5",
+          "label": {
+            "en": "5 seconds",
+            "fr": "5 secondes",
+            "de": "5 Sekunden",
+            "es": "5 segundos"
+          }
+        },
+        {
+          "value": "10",
+          "label": {
+            "en": "10 seconds",
+            "fr": "10 secondes",
+            "de": "10 Sekunden",
+            "es": "10 segundos"
+          }
+        },
+        {
+          "value": "30",
+          "label": {
+            "en": "30 seconds",
+            "fr": "30 secondes",
+            "de": "30 Sekunden",
+            "es": "30 segundos"
+          }
+        },
+        {
+          "value": "60",
+          "label": {
+            "en": "1 minute",
+            "fr": "1 minute",
+            "de": "1 Minute",
+            "es": "1 minuto"
+          }
+        }
       ]
     },
     {
-      "key": "poll_frequency",
-      "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "key": "language",
+      "type": "select",
+      "label": {
+        "en": "Language of the feature names",
+        "fr": "Langue des noms de fonctionnalités",
+        "de": "Sprache der Funktionsnamen",
+        "es": "Idioma de los nombres de funciones"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "Used for the names of the plugs and of their feature, set when you add them.",
+        "fr": "Utilisée pour les noms des prises et de leur fonctionnalité, fixés à leur ajout.",
+        "de": "Für die Namen der Steckdosen und ihrer Funktion, festgelegt beim Hinzufügen.",
+        "es": "Se usa para los nombres de los enchufes y de su función, fijados al añadirlos."
       },
       "required": false,
-      "default": 300,
-      "min": 60,
-      "max": 3600
+      "default": "fr",
+      "options": [
+        {
+          "value": "en",
+          "label": {
+            "en": "English",
+            "fr": "Anglais",
+            "de": "Englisch",
+            "es": "Inglés"
+          }
+        },
+        {
+          "value": "fr",
+          "label": {
+            "en": "French",
+            "fr": "Français",
+            "de": "Französisch",
+            "es": "Francés"
+          }
+        },
+        {
+          "value": "de",
+          "label": {
+            "en": "German",
+            "fr": "Allemand",
+            "de": "Deutsch",
+            "es": "Alemán"
+          }
+        },
+        {
+          "value": "es",
+          "label": {
+            "en": "Spanish",
+            "fr": "Espagnol",
+            "de": "Spanisch",
+            "es": "Español"
+          }
+        }
+      ]
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
+      "key": "search",
+      "label": {
+        "en": "Search for Orvibo plugs",
+        "fr": "Rechercher les prises Orvibo",
+        "de": "Nach Orvibo-Steckdosen suchen",
+        "es": "Buscar enchufes Orvibo"
+      },
+      "timeout_seconds": 60
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "device_offline",
+      "label": {
+        "en": "An Orvibo plug stops answering",
+        "fr": "Une prise Orvibo ne répond plus",
+        "de": "Eine Orvibo-Steckdose antwortet nicht mehr",
+        "es": "Un enchufe Orvibo deja de responder"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "No answer from the plug for 90 seconds (or three refresh intervals): unplugged, power cut, Wi-Fi lost.",
+        "fr": "Plus de réponse de la prise depuis 90 secondes (ou trois intervalles) : débranchée, coupure de courant, Wi-Fi perdu.",
+        "de": "Seit 90 Sekunden (oder drei Intervallen) keine Antwort der Steckdose: ausgesteckt, Stromausfall, WLAN verloren.",
+        "es": "Sin respuesta del enchufe desde hace 90 segundos (o tres intervalos): desenchufado, corte de luz, Wi-Fi perdido."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
-        },
-        {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
-          "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
-          ]
+          "label": {
+            "en": "Orvibo plug",
+            "fr": "Prise Orvibo",
+            "de": "Orvibo-Steckdose",
+            "es": "Enchufe Orvibo"
+          },
+          "required": false,
+          "description": {
+            "en": "Leave empty for any Orvibo plug.",
+            "fr": "Laisser vide pour n'importe quelle prise Orvibo.",
+            "de": "Leer lassen für eine beliebige Orvibo-Steckdose.",
+            "es": "Déjelo vacío para cualquier enchufe Orvibo."
+          }
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "name",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Plug name",
+            "fr": "Nom de la prise",
+            "de": "Name der Steckdose",
+            "es": "Nombre del enchufe"
+          }
+        }
+      ]
+    },
+    {
+      "key": "device_online",
+      "label": {
+        "en": "An Orvibo plug answers again",
+        "fr": "Une prise Orvibo répond de nouveau",
+        "de": "Eine Orvibo-Steckdose antwortet wieder",
+        "es": "Un enchufe Orvibo vuelve a responder"
+      },
+      "description": {
+        "en": "The plug answers again after it stopped answering (power back, for example).",
+        "fr": "La prise répond de nouveau après une absence (retour du courant, par exemple).",
+        "de": "Die Steckdose antwortet wieder, nachdem sie nicht mehr antwortete (zum Beispiel Strom zurück).",
+        "es": "El enchufe vuelve a responder tras dejar de hacerlo (vuelta de la luz, por ejemplo)."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Orvibo plug",
+            "fr": "Prise Orvibo",
+            "de": "Orvibo-Steckdose",
+            "es": "Enchufe Orvibo"
+          },
+          "required": false,
+          "description": {
+            "en": "Leave empty for any Orvibo plug.",
+            "fr": "Laisser vide pour n'importe quelle prise Orvibo.",
+            "de": "Leer lassen für eine beliebige Orvibo-Steckdose.",
+            "es": "Déjelo vacío para cualquier enchufe Orvibo."
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "name",
+          "type": "string",
+          "label": {
+            "en": "Plug name",
+            "fr": "Nom de la prise",
+            "de": "Name der Steckdose",
+            "es": "Nombre del enchufe"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
+      "key": "toggle",
+      "label": {
+        "en": "Toggle an Orvibo plug",
+        "fr": "Inverser une prise Orvibo",
+        "de": "Orvibo-Steckdose umschalten",
+        "es": "Conmutar un enchufe Orvibo"
+      },
       "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+        "en": "Turns the plug off if it is on, on if it is off, from the state read on the plug itself.",
+        "fr": "Éteint la prise si elle est allumée, l'allume si elle est éteinte, d'après l'état lu sur la prise.",
+        "de": "Schaltet die Steckdose aus, wenn sie an ist, und an, wenn sie aus ist, nach dem an ihr gelesenen Zustand.",
+        "es": "Apaga el enchufe si está encendido y lo enciende si está apagado, según el estado leído en el propio enchufe."
       },
       "timeout_seconds": 15,
       "fields": [
@@ -149,29 +332,78 @@
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "label": {
+            "en": "Orvibo plug",
+            "fr": "Prise Orvibo",
+            "de": "Orvibo-Steckdose",
+            "es": "Enchufe Orvibo"
+          },
           "required": true
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
+          "key": "on",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "Plug on",
+            "fr": "Prise allumée",
+            "de": "Steckdose an",
+            "es": "Enchufe encendido"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "devices_overview",
+      "label": {
+        "en": "Orvibo plugs",
+        "fr": "Prises Orvibo",
+        "de": "Orvibo-Steckdosen",
+        "es": "Enchufes Orvibo"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Every Orvibo plug at a glance, with an All off button.",
+        "fr": "Toutes les prises Orvibo d'un coup d'œil, avec un bouton Tout éteindre.",
+        "de": "Alle Orvibo-Steckdosen auf einen Blick, mit einer Taste Alles aus.",
+        "es": "Todos los enchufes Orvibo de un vistazo, con un botón Apagar todo."
+      },
+      "icon": "power",
+      "settings": [
+        {
+          "key": "devices",
+          "type": "multi_select",
+          "source": "devices",
+          "label": {
+            "en": "Plugs shown",
+            "fr": "Prises affichées",
+            "de": "Angezeigte Steckdosen",
+            "es": "Enchufes mostrados"
+          },
+          "description": {
+            "en": "Leave empty to show every Orvibo plug (10 at most).",
+            "fr": "Laisser vide pour afficher toutes les prises Orvibo (10 au plus).",
+            "de": "Leer lassen, um alle Orvibo-Steckdosen anzuzeigen (höchstens 10).",
+            "es": "Déjelo vacío para mostrar todos los enchufes Orvibo (10 como máximo)."
+          },
+          "required": false
+        },
+        {
+          "key": "show_all_off",
+          "type": "boolean",
+          "label": {
+            "en": "Show the All off button",
+            "fr": "Afficher le bouton Tout éteindre",
+            "de": "Taste Alles aus anzeigen",
+            "es": "Mostrar el botón Apagar todo"
+          },
+          "required": false,
+          "default": true
+        }
+      ],
+      "action_timeout_seconds": 30
     }
   ]
 }

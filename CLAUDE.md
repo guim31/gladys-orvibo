@@ -31,17 +31,22 @@ pushing.
 ## Architecture
 
 ```
-index.js                          SDK wiring only: handlers registered before connect()
-src/devices/index.js              registry of the device blueprints + dispatch helpers
-src/devices/<type>.js             one device type per file (buildDevice, onPoll, onSetValue...)
-src/scenes.js                     scene action handlers (manifest `scene_actions`)
-src/widgets.js                    dashboard widget handlers (manifest `widgets`)
+index.js                          SDK wiring only (src/app.js), graceful shutdown
+src/app.js                        every SDK handler, registered before connect()
+src/hub.js                        discovery, readings on the hub's clock, reachability, commands
+src/orvibo/protocol.js            S20 frames: requests, parser (qa, cl, dc, sf)
+src/orvibo/transport.js           one UDP socket (port 10000 if free), retries, frame events
+src/orvibo/client.js              identify, subscribe, control
+src/devices.js                    Gladys device and state of a plug, names (4 languages)
+src/discovery.js                  answers to the core's udp-active-broadcast
+src/scenes.js / src/triggers.js   scene action / scene trigger keys
+src/widgets.js                    dashboard widget "devices_overview"
+src/texts.js                      messages, errors (ActionFailure), search report
 src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults) + normalization
-src/weather.js                    example driver (Open-Meteo)
-gladys-assistant-integration.json manifest: name, config_schema, actions, image...
-docs/en.md, docs/fr.md            user documentation, re-hosted by Gladys (mandatory)
-test/                             node --test, against the SDK's fake Gladys (integration-sdk/testing)
-.github/scripts/release.mjs       release helpers (manifest bump, changelog), tested in test/
+tools/fake-orvibo.mjs             fake S20 plug (UDP), tests and Docker checks
+gladys-assistant-integration.json manifest
+docs/{en,fr,de,es}.md             user documentation, re-hosted by Gladys
+test/                             node --test, SDK fake Gladys + fake plugs on loopback
 ```
 
 ## Rules
@@ -259,3 +264,22 @@ long, et sur un « Sie »/« Ihr… » de politesse en allemand. Le store exige 
 - Docs `en`, `fr`, `de`, `es` avec les mêmes sections.
 - Chauffe, ouverture, sécurité : ne rien rendre pilotable « comme un thermostat » ou par un assistant
   vocal quand une erreur serait dangereuse (leçon d'OctoPrint).
+
+## Orvibo S20 (cette intégration)
+
+- **Protocole** : UDP 10000, trames `68 64` + longueur (2 octets, big endian) + commande ASCII.
+  Référence : python-orvibo (`orvibo/s20.py`), seule source fiable ; octets et décalages figés par
+  `test/fixtures/orvibo/frames.json` et `test/protocol.test.js`. `qa` (découverte, 42 octets en
+  réponse, état au dernier octet), `cl` (abonnement, 24 octets, état à l'octet 23), `dc` → `sf`
+  (23 octets, état à l'octet 22). Sans abonnement de moins de ~60 s, la prise **ignore** `dc` : on
+  se réabonne avant toute commande si l'abonnement a plus de 60 s.
+- La prise répond **au port d'où vient la requête** et envoie ses `sf` spontanés à l'abonné : le
+  conteneur garde un seul socket, lié à 10000 s'il est libre (repli sur un port libre), pour que le
+  NAT Docker renvoie bien les `sf`.
+- La découverte en diffusion ne sort pas du réseau en pont : elle passe par le cœur
+  (`network_discovery` `udp-active-broadcast`, port 10000, **Gladys ≥ 5.2.0**, 1 scan / 10 s, 429
+  sinon). Une adresse saisie sans MAC est interrogée en `qa` unicast ; avec `=MAC`, aucun `qa`.
+- L'identifiant de modèle (octets 31-36 du `qa`, `SOC002` selon les notes communautaires) n'est
+  pas lu par python-orvibo : on n'écarte que `IRD…` (télécommande AllOne), pour ne pas perdre une
+  prise au micrologiciel inattendu.
+- `tools/fake-orvibo.mjs` est hors de `test/` (`node --test` exécuterait le `.mjs` autonome).
