@@ -169,7 +169,8 @@ export function searchMessage(summary) {
     }
     message[lang] = parts.join(' ');
   }
-  if (summary.devices.length === 0) {
+  // Nothing found, or nothing answering: a failure (red), with the hints.
+  if (summary.devices.every((device) => !device.reachable)) {
     throw new ActionFailure(message);
   }
   return message;

@@ -69,6 +69,7 @@ export class OrviboHub {
     this.timer = null;
     this.ticking = null;
     this.discovering = null;
+    this.pendingDiscovery = null;
     this.lastScan = 0;
     this.lastSummary = null;
     this.connectionKey = null;
@@ -117,7 +118,7 @@ export class OrviboHub {
     this.stopped = true;
     clearInterval(this.timer);
     this.timer = null;
-    await Promise.allSettled([this.ticking, this.discovering]);
+    await Promise.allSettled([this.ticking, this.discovering, this.pendingDiscovery]);
     await this.transport.close();
   }
 
@@ -133,17 +134,27 @@ export class OrviboHub {
 
   /** Search, publish; one search at a time. Resolves the summary. */
   async discover() {
-    if (!this.discovering) {
-      this.discovering = this.#discover()
-        .catch((err) => {
-          // The caller may show its own status (INIT_FAILED): send ours again next time.
-          this.connectionKey = null;
-          throw err;
-        })
-        .finally(() => {
-          this.discovering = null;
+    if (this.discovering) {
+      // The running search may have read the previous settings (a Search
+      // pressed right after saving new addresses): one more after it, shared
+      // by every caller meanwhile.
+      this.pendingDiscovery ??= this.discovering
+        .catch(() => {})
+        .then(() => {
+          this.pendingDiscovery = null;
+          return this.stopped ? this.lastSummary : this.discover();
         });
+      return this.pendingDiscovery;
     }
+    this.discovering = this.#discover()
+      .catch((err) => {
+        // The caller may show its own status (INIT_FAILED): send ours again next time.
+        this.connectionKey = null;
+        throw err;
+      })
+      .finally(() => {
+        this.discovering = null;
+      });
     return this.discovering;
   }
 
@@ -199,7 +210,9 @@ export class OrviboHub {
     for (const entry of this.config.hosts.filter((host) => host.mac)) {
       add(entry);
     }
-    for (const record of [...this.#createdRecordsFromGladys(), ...this.records.values()]) {
+    // The hub's own records first: the address a device was added with may
+    // be stale (DHCP), the hub knows where the plug answered last.
+    for (const record of [...this.records.values(), ...this.#createdRecordsFromGladys()]) {
       add({ mac: record.mac, model: record.model, host: record.host, port: record.port });
     }
 

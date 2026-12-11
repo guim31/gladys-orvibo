@@ -42,10 +42,16 @@ export class UdpTransport extends EventEmitter {
     /** @type {Set<{ match: Function, resolve: Function }>} */
     this.waiters = new Set();
     this.boundPort = null;
+    // Set for good by close(): a request in flight at shutdown must not bind
+    // the port again.
+    this.closed = false;
   }
 
   /** Opens the socket once; falls back to a free port when 10000 is taken. */
   async open() {
+    if (this.closed) {
+      throw new OrviboError('transport closed');
+    }
     if (this.socket) {
       return;
     }
@@ -150,6 +156,7 @@ export class UdpTransport extends EventEmitter {
   }
 
   async close() {
+    this.closed = true;
     await this.opening?.catch(() => {});
     const socket = this.socket;
     this.socket = null;

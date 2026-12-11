@@ -266,6 +266,53 @@ test('a plug that moved (DHCP) is found again at its new address', async (t) => 
   await waitFor(() => world.fake.sceneEvents.at(-1)?.key === TRIGGERS.ONLINE, {
     label: 'online',
   });
+
+  // A later search without its broadcast answer keeps the new address, not
+  // the one the plug was added with.
+  world.fake.scanResults = {};
+  const events = world.fake.sceneEvents.length;
+  await world.hub.discover();
+  assert.equal(world.hub.records.get(device.mac).port, device.port);
+  world.clock.now += 10 * 1000;
+  await world.hub.tick();
+  assert.equal(world.hub.records.get(device.mac).online, true);
+  assert.equal(world.fake.sceneEvents.length, events);
+});
+
+test('a search asked during a search runs again with the new settings', async (t) => {
+  const first = await fake({ index: 1 });
+  const second = await fake({ index: 2 });
+  const world = await createWorld({ devices: [first, second], scan: false });
+  t.after(() => world.stop());
+  assert.equal(world.fake.discoveredDevices.length, 0);
+  const running = world.hub.discover();
+  await world.fake.configUpdated({ hosts: `127.0.0.1:${first.port}` });
+  const ack = await world.fake.action('search', {});
+  await running;
+  assert.equal(ack.success, true);
+  assert.equal(world.fake.discoveredDevices.length, 1);
+});
+
+test('a search where no plug answers fails in red', async (t) => {
+  const device = await fake();
+  const world = await addedWorld({ devices: [device] });
+  t.after(() => world.stop());
+  device.mute();
+  const ack = await world.fake.action('search', {});
+  assert.equal(ack.success, false);
+  assert.match(ack.error.en, /1 plug\(s\), 0 answering/);
+});
+
+test('a request after the stop never binds the port again', async (t) => {
+  const device = await fake();
+  const world = await addedWorld({ devices: [device] });
+  t.after(() => world.stop());
+  await world.app.stop();
+  const gladysDevice = deviceOf(world, device);
+  const ack = await world.fake.setValue(gladysDevice, featureOf(gladysDevice), 1);
+  assert.equal(ack.success, false);
+  assert.equal(world.hub.transport.socket, null);
+  assert.equal(device.on, false);
 });
 
 test('Gladys restarts: every state is published again', async (t) => {

@@ -384,7 +384,7 @@
           },
           "description": {
             "en": "Leave empty to show every Orvibo plug (10 at most).",
-            "fr": "Laisser vide pour afficher tous les prises Orvibo (10 au plus).",
+            "fr": "Laisser vide pour afficher toutes les prises Orvibo (10 au plus).",
             "de": "Leer lassen, um alle Orvibo-Steckdosen anzuzeigen (höchstens 10).",
             "es": "Déjelo vacío para mostrar todos los enchufes Orvibo (10 como máximo)."
           },

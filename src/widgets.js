@@ -14,7 +14,7 @@ export const ALL_OFF = 'all_off';
 export const TEXT = {
   on: { en: 'On', fr: 'Allumée', de: 'An', es: 'Encendido' },
   off: { en: 'Off', fr: 'Éteinte', de: 'Aus', es: 'Apagado' },
-  unknown: { en: 'Unknown', fr: 'Inconnu', de: 'Unbekannt', es: 'Desconocido' },
+  unknown: { en: 'Unknown', fr: 'Inconnue', de: 'Unbekannt', es: 'Desconocido' },
   offline: { en: 'Not answering', fr: 'Ne répond pas', de: 'Antwortet nicht', es: 'No responde' },
   allOff: { en: 'All off', fr: 'Tout éteindre', de: 'Alles aus', es: 'Apagar todo' },
   empty: {
@@ -92,7 +92,9 @@ export const WIDGETS = {
       if (actionKey !== ALL_OFF) {
         return undefined;
       }
-      const { done, total } = await hub.allOff(selectedRecords(hub, settings));
+      // Only the plugs the widget shows: never one the user cannot see.
+      const shown = selectedRecords(hub, settings).slice(0, MAX_ROWS);
+      const { done, total } = await hub.allOff(shown);
       return Object.fromEntries(
         Object.entries(TEXT.turnedOff).map(([lang, render]) => [lang, render(done, total)]),
       );
